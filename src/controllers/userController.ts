@@ -4,7 +4,7 @@ import userService from "../services/userService.ts";
 import { UserCreateInput } from "../generated/prisma/models/User.ts";
 import passwordUtility from "../utils/password/passorodUtility.ts";
 import { CreateUserInputType } from "../schemas/user/createUser.ts";
-import jwtUtililty from "../utils/jwt/jwtUtililty.ts";
+import jwtUtility from "../utils/jwt/jwtUtility.ts";
 import {LoginInputType} from "../schemas/user/login.ts";
 
 // userController 라는 이름의 "user"는
@@ -108,7 +108,7 @@ const login = async (req: Request, res: Response) => {
         // 신분증은 위조가 불가능해야 하고, 위조가 불가능하도록 장치를 해두어야 하는데,
         // 위조 불가한 신분증을 만들어내기 위한 패키지 : jsonwebtoken (jwt)
 
-        const token = jwtUtililty.generateToken(user.id);
+        const token = jwtUtility.generateToken(user.id);
 
         // user 변수 안에 있는 내용 중 deletedAt 과 password는 제외하고 나머지만 safeUserInfo에 저장
         const {deletedAt, password: _, ...safeUserInfo} = user;

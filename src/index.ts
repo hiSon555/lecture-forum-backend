@@ -6,7 +6,7 @@ import userRouter from "./routes/userRouter.ts";
 // 환경설정 파일을 불러오는 도구가 필요함 => 그래서 설치한게 dotenv 패키지
 // 환경설정 파일을 불러오는 dotenv 패키지 호출
 dotenv.config();
-
+console.log("SECRET_KEY:", process.env.SECRET_KEY ? "설정됨" : "없음");
 // 백엔드를 구성하는 express 패키지를 이용해 앱 만들기
 const app = express();
 

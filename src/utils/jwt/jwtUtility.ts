@@ -23,7 +23,7 @@ interface DecodedToken extends JwtPayload {
 const generateToken = (userID: number) => {
     // jwt.sign(신분증에들어갈정보, 열쇠, 옵션) : 신분증을 만들기 위해, 암호화하는 메서드, 리턴값은 string
     // 신분증에 많은 애용을 담을 필요는 없음. 자료는 DB에 다 있기에 조회할 수 있는 최소 정보만 담아줘도 됨
-    jwt.sign(
+    return jwt.sign(
         { id: userID },
         SECRET_KEY,
         {
@@ -45,4 +45,4 @@ const verifyToken = (token: string) => {
 export default {
     generateToken,
     verifyToken,
-}
+};
