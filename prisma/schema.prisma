@@ -19,6 +19,11 @@ enum RoleType {
   USER
 }
 
+enum CategoryState {
+  ACTIVE
+  INACTIVE
+}
+
 // 이 아랫부분에는 내가 실제 DB에 사용할 모델링을 기재 -> Prisma 문법을 통해
 
 // model 키워드를 써서 만들어낸 것은
@@ -43,5 +48,13 @@ model User {
   address1    String?
   address2    String?
   gender      GenderType
-  role        RoleType  @default(USER)
+  role        RoleType   @default(USER)
+}
+
+model Category {
+  id        Int           @id @default(autoincrement())
+  createdAt DateTime      @default(now())
+  updatedAt DateTime      @updatedAt
+  name      String        @unique
+  status    CategoryState @default(ACTIVE)
 }
