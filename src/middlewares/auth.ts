@@ -83,7 +83,7 @@ export const authenticate = async (req: AuthRequest, res: Response, next: NextFu
 };
 
 // 관리자인지를 확인하는 미들웨어 <- authenticate의 바로 다음에 나와야 되는 녀석
-const requiredAdmin = (req: AuthRequest, res: Response, next: NextFunction) => {
+export const requiredAdmin = (req: AuthRequest, res: Response, next: NextFunction) => {
     if (!req.user) {
         res.status(401).json({ message: "인증 정보가 없습니다. 먼저 로그인 해주세요."})
         return;

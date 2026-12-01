@@ -34,7 +34,7 @@ app.use(cors({ origin: "http://localhost:5173", credentials: true }));
 app.use("/user", userRouter);
 
 // 관리자가 사용해야 하는 라우팅 등록
-app.use("/admin", adminRouter)
+app.use("/admin", adminRouter);
 
 
 
