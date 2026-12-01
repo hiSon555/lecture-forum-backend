@@ -11,9 +11,10 @@
 // 부모 인터페이스를 상속받은 자식 인터페이스는 부모의 자리를 대신할 수 있음
 import { NextFunction, Request, Response } from "express";
 import * as core from "express-serve-static-core";
-import { User } from "../generated/prisma/client.ts";
+import { RoleType, User } from "../generated/prisma/client.ts";
 import jwtUtility from "../utils/jwt/jwtUtility.ts";
 import userService from "../services/userService.ts";
+import jwt from "jsonwebtoken";
 
 // Request를 상속 시키기 위해 @types/express-serve-static-core 라는 봊조 패키지를 devDependencies에 설치하고
 // <> (제네릭)을 붙여줄 필요가 있음
@@ -47,19 +48,18 @@ export const authenticate = async (req: AuthRequest, res: Response, next: NextFu
         const token = authHeader.split(" ")[1];
 
         if (!token) {
-            res.status(401).json({ message: "토큰이 비었거나 형식이 올바르지 않습니다."});
+            res.status(401).json({ message: "토큰이 비었거나 형식이 올바르지 않습니다." });
             return;
         }
 
         // 3. 복호화 (변환작업 encode, 거꾸로 일 decode)
-        const decoded = jwtUtility.verifyToken(token);  // decoded 변수 안엔 { id: ? }
-
+        const decoded = jwtUtility.verifyToken(token); // decoded 변수 안엔 { id: ? }
 
         // 4. DB에서 id값으로 검색 -> 일치하는 정보가 있다면 user 한 줄을 반환
         const user = await userService.getUserById(decoded.id);
         if (!user || user.deletedAt) {
             res.status(401).json({
-                message: "유효하지 않은 사용자이거나 탈퇴한 계정입니다."
+                message: "유효하지 않은 사용자이거나 탈퇴한 계정입니다.",
             });
             return;
         }
@@ -68,8 +68,32 @@ export const authenticate = async (req: AuthRequest, res: Response, next: NextFu
         req.user = user;
 
         next();
-
-        } catch (err) {
-
+    } catch (err) {
+        if (err instanceof jwt.TokenExpiredError) {
+            res.status(401).json({ message: "토큰이 만료되었습니다. 다시 로그인해주세요."});
+            return;
+        }
+        if (err instanceof jwt.JsonWebTokenError) {
+            res.status(401).json({
+                message: "유효하지 않은 토큰 형식입니다. 다시 로그인해주세요."
+            });
+        }
+        res.status(500).json({ message: "인증 처리중 서버 에러가 발생되었습니다." })
     }
 };
+
+// 관리자인지를 확인하는 미들웨어 <- authenticate의 바로 다음에 나와야 되는 녀석
+const requiredAdmin = (req: AuthRequest, res: Response, next: NextFunction) => {
+    if (!req.user) {
+        res.status(401).json({ message: "인증 정보가 없습니다. 먼저 로그인 해주세요."})
+        return;
+    }
+    if (req.user.role !== RoleType.ADMIN) {
+        res.status(403).json({ message: "해당 기능에 접근할 수 있는 관리자 권한이 없습니다."});
+        return;
+    }
+    next();
+}
+
+
+// 사용자인지를 확인하는 미들웨어
