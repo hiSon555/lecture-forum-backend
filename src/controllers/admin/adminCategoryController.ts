@@ -1,8 +1,9 @@
 import { Request, Response } from "express";
 import categoryService from "../../services/categoryService.ts";
-import {CategoryCreateInput} from "../../generated/prisma/models/Category.ts";
+import {CategoryCreateInput, CategoryUpdateInput} from "../../generated/prisma/models/Category.ts";
 import {Prisma} from "../../generated/prisma/client.ts";
 import {CreateCategoryInputType} from "../../schemas/category/createCategory.ts";
+import {AdminUpdateCategoryInputType} from "../../schemas/category/updateCategory.ts";
 
 const createCategory = async (req: Request, res: Response) => {
     try {
@@ -37,8 +38,54 @@ const createCategory = async (req: Request, res: Response) => {
             message: "카테고리 생성 중 서버 에러가 발생되었습니다.",
         })
     }
-}
+};
+
+// 동적라우팅 값을 이용하기 위해서는 req 매개변수의 타입을 변경해야 함
+// 단, 이 동적라우팅은 "주소"에서 값을 가져오는 것이기 때문에 무조건 string임
+const updateCategory = async (req: Request<{ id: string }>, res: Response) => {
+    try {
+        // 동적라우팅을 통해 전달되는 값 id 를 꺼내야 함
+        // req.params.id 도착되는 건 /admin/category/blabla 처럼 숫자가 아닐 수 있음
+        const id = Number(req.params.id);
+        if (isNaN(id)) {
+            res.status(400).json({
+                message: "유효하지 않은 카테고리 ID입니다."
+            })
+            return;
+        }
+
+        const { name }: AdminUpdateCategoryInputType = req.body;        // schema(입력값)의 타입  <- 우리가 만들어낸 타입
+        const input: CategoryUpdateInput = { name };                    // DB에 업데이트 요청을 하기 위한 객체 타입 <- prisma의 타입
+        const result = await categoryService.updateCategory(id, input);
+
+        res.status(200).json({
+            message: "카테고리가 성공적으로 수정되었습니다.",
+            data: result,
+        });
+    } catch (err) {
+        if (err instanceof Prisma.PrismaClientKnownRequestError) {
+            if (err.code === "P2002") {
+                res.status(409).json({
+                    message: "이미 존재하는 카테고리 명입니다."
+                });
+                return;
+            }
+
+            if (err.code === "P2025") {
+                res.status(404).json({
+                    message: "카테고리를 찾을 수 없습니다."
+                });
+                return;
+            }
+        }
+        res.status(500).json({
+            message: "서버 에러가 발생했습니다."
+        });
+        return;
+    }
+};
 
 export default {
-    createCategory
+    createCategory,
+    updateCategory,
 };

@@ -75,10 +75,12 @@ export const authenticate = async (req: AuthRequest, res: Response, next: NextFu
         }
         if (err instanceof jwt.JsonWebTokenError) {
             res.status(401).json({
-                message: "유효하지 않은 토큰 형식입니다. 다시 로그인해주세요."
+                message: "유효하지 않은 토큰 형식입니다. 다시 로그인해주세요." // 토큰이 안 풀림 => 내 코드가 아님
             });
+            return;
         }
         res.status(500).json({ message: "인증 처리중 서버 에러가 발생되었습니다." })
+        return;
     }
 };
 

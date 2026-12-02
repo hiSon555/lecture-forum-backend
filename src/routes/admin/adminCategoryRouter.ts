@@ -5,9 +5,11 @@ import { Router } from "express";
 import adminCategoryController from "../../controllers/admin/adminCategoryController.ts";
 import { validate } from "../../middlewares/validate.ts";
 import { createCategorySchema } from "../../schemas/category/createCategory.ts";
+import { adminUpdateCategorySchema } from "../../schemas/category/updateCategory.ts";
 
 const router = Router();
 
 router.get("/", validate(createCategorySchema),adminCategoryController.createCategory);
+router.patch("/:id", validate(adminUpdateCategorySchema), adminCategoryController.updateCategory)
 
 export default router;
