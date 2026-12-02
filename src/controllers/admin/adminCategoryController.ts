@@ -1,9 +1,12 @@
 import { Request, Response } from "express";
 import categoryService from "../../services/categoryService.ts";
-import {CategoryCreateInput, CategoryUpdateInput} from "../../generated/prisma/models/Category.ts";
-import {Prisma} from "../../generated/prisma/client.ts";
-import {CreateCategoryInputType} from "../../schemas/category/createCategory.ts";
-import {AdminUpdateCategoryInputType} from "../../schemas/category/updateCategory.ts";
+import {
+    CategoryCreateInput,
+    CategoryUpdateInput,
+} from "../../generated/prisma/models/Category.ts";
+import { Prisma } from "../../generated/prisma/client.ts";
+import { CreateCategoryInputType } from "../../schemas/category/createCategory.ts";
+import { AdminUpdateCategoryInputType } from "../../schemas/category/updateCategory.ts";
 
 const createCategory = async (req: Request, res: Response) => {
     try {
@@ -17,26 +20,25 @@ const createCategory = async (req: Request, res: Response) => {
         // 아래에 쓴 CategoryCreateInput은
         // DB에 쓰기 위해서 지켜야 하는 모양 타입
 
-        const input: CategoryCreateInput = {name, status};
+        const input: CategoryCreateInput = { name, status };
         const result = await categoryService.createCategory(input);
 
         res.status(201).json({
             message: "카테고리가 성공적으로 생성되었습니다.",
             data: result,
-        })
-
+        });
     } catch (err) {
         if (err instanceof Prisma.PrismaClientKnownRequestError) {
             if (err.code === "P2002") {
                 res.status(409).json({
                     message: "이미 존재하는 카테고리 이름입니다.",
-                })
+                });
                 return;
             }
         }
         res.status(500).json({
             message: "카테고리 생성 중 서버 에러가 발생되었습니다.",
-        })
+        });
     }
 };
 
@@ -49,13 +51,13 @@ const updateCategory = async (req: Request<{ id: string }>, res: Response) => {
         const id = Number(req.params.id);
         if (isNaN(id)) {
             res.status(400).json({
-                message: "유효하지 않은 카테고리 ID입니다."
-            })
+                message: "유효하지 않은 카테고리 ID입니다.",
+            });
             return;
         }
 
-        const { name }: AdminUpdateCategoryInputType = req.body;        // schema(입력값)의 타입  <- 우리가 만들어낸 타입
-        const input: CategoryUpdateInput = { name };                    // DB에 업데이트 요청을 하기 위한 객체 타입 <- prisma의 타입
+        const { name }: AdminUpdateCategoryInputType = req.body; // schema(입력값)의 타입  <- 우리가 만들어낸 타입
+        const input: CategoryUpdateInput = { name }; // DB에 업데이트 요청을 하기 위한 객체 타입 <- prisma의 타입
         const result = await categoryService.updateCategory(id, input);
 
         res.status(200).json({
@@ -66,26 +68,56 @@ const updateCategory = async (req: Request<{ id: string }>, res: Response) => {
         if (err instanceof Prisma.PrismaClientKnownRequestError) {
             if (err.code === "P2002") {
                 res.status(409).json({
-                    message: "이미 존재하는 카테고리 명입니다."
+                    message: "이미 존재하는 카테고리 명입니다.",
                 });
                 return;
             }
 
             if (err.code === "P2025") {
                 res.status(404).json({
-                    message: "카테고리를 찾을 수 없습니다."
+                    message: "카테고리를 찾을 수 없습니다.",
                 });
                 return;
             }
         }
         res.status(500).json({
-            message: "서버 에러가 발생했습니다."
+            message: "서버 에러가 발생했습니다.",
         });
         return;
+    }
+};
+
+// id값만 동적라우팅으로 입력 받아서, 현재 상태를 읽고 반대되는 값으로 저장하는 일
+const toggleCategoryStatus = async (req: Request<{ id: string }>, res: Response) => {
+    try {
+        const id = Number(req.params.id);
+        if (isNaN(id)) {
+            res.status(400).json({
+                message: "유효하지 않은 카테고리 ID입니다.",
+            });
+            return;
+        }
+
+        const result = await categoryService.toggleCategoryStatus(id);
+        res.status(200).json({
+            message: "카테고리의 상태가 변경되었습니다.",
+            data: result,
+        });
+    } catch (err) {
+        if (err instanceof Error) {
+            res.status(404).json({
+                message: "카테고리를 찾을 수 없습니다.",
+            });
+            return;
+        }
+        res.status(500).json({
+            message: "카테고리 변경 중 서버 에러가 발생되었습니다.",
+        });
     }
 };
 
 export default {
     createCategory,
     updateCategory,
+    toggleCategoryStatus,
 };

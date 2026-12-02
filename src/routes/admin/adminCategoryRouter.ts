@@ -11,5 +11,6 @@ const router = Router();
 
 router.get("/", validate(createCategorySchema),adminCategoryController.createCategory);
 router.patch("/:id", validate(adminUpdateCategorySchema), adminCategoryController.updateCategory)
+router.patch("/:id/toggle", adminCategoryController.toggleCategoryStatus)
 
 export default router;
