@@ -6,6 +6,19 @@ const getCategoryById = async (id: number) => {
     return await prisma.category.findUnique({ where: { id } });
 };
 
+const getCategoryList = async () => {
+    // 목록 전체를 prisma를 통해 SELECT 해야 함
+    // SELECT * FROM category ORDER BY id desc
+
+    // findUnique() -> 고유값을 통해 1개의 행 데이터만 가져오는 메서드
+    // findMany() -> 여러 개의 행(row) 데이터를 가져올 때 사용할 수 있는 메서드
+    return await prisma.category.findMany({
+        orderBy: {
+            id: "desc"
+        }
+    });
+}
+
 const createCategory = async (data: CategoryCreateInput) => {
     return await prisma.category.create({
         data,
@@ -46,6 +59,7 @@ const toggleCategoryStatus = async (id: number) => {
 };
 
 export default {
+    getCategoryList,
     createCategory,
     updateCategory,
     toggleCategoryStatus,
