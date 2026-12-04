@@ -39,7 +39,7 @@ const getCategoryById = async (req: Request<{ id: string}>, res: Response) => {
 
         const result = await CategoryService.getCategoryById(id);
         if (!result) {
-            throw new Error("CATEGROY_NOT_FOUND");
+            throw new Error("CATEGORY_NOT_FOUND");
         }
 
         res.status(200).json({
@@ -153,6 +153,7 @@ const toggleCategoryStatus = async (req: Request<{ id: string }>, res: Response)
         });
     } catch (err) {
         if (err instanceof Error) {
+            if (err.message === "CATEGORY_NOT_FOUND") {}
             res.status(404).json({
                 message: "카테고리를 찾을 수 없습니다.",
             });
