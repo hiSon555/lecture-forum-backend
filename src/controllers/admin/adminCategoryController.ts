@@ -7,6 +7,7 @@ import {
 import { Prisma } from "../../generated/prisma/client.ts";
 import { CreateCategoryInputType } from "../../schemas/category/createCategory.ts";
 import { AdminUpdateCategoryInputType } from "../../schemas/category/updateCategory.ts";
+import CategoryService from "../../services/categoryService.ts";
 
 const getCategoryList = async (req: Request, res: Response) => {
     try {
@@ -22,6 +23,38 @@ const getCategoryList = async (req: Request, res: Response) => {
         });
     }
 };
+
+const getCategoryById = async (req: Request<{ id: string}>, res: Response) => {
+    // 주소에서 들어온 :id 값을 꺼내서
+    // `서비스`에게 이 아이디에 해당하는 Category 하나를 줘
+    // 내가 택배 박스에 담아서 보낼게
+    try {
+        const id = Number(req.params.id);
+        if (isNaN(id)) {
+            res.status(400).json({
+                message: "유효하지 않은 카테고리 ID 입니다."
+            });
+            return;
+        }
+
+        const result = await CategoryService.getCategoryById(id);
+        if (!result) {
+            throw new Error("CATEGROY_NOT_FOUND");
+        }
+
+        res.status(200).json({
+            message: "카테고리를 성공적으로 불러왔습니다.",
+            data: result,
+        })
+    } catch (err) {
+        if (err instanceof Error && err.message === "CATEGROY_NOT_FOUND") {
+            res.status(404).json({ message: "존재하지 않는 카테고리입니다."});
+            return;
+        }
+
+        res.status(500).json({ message: "서버 에러가 발생되었습니다."})
+    }
+}
 
 const createCategory = async (req: Request, res: Response) => {
     try {
@@ -133,6 +166,7 @@ const toggleCategoryStatus = async (req: Request<{ id: string }>, res: Response)
 
 export default {
     getCategoryList,
+    getCategoryById,
     createCategory,
     updateCategory,
     toggleCategoryStatus,
