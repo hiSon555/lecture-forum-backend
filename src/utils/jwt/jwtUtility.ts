@@ -27,7 +27,7 @@ const generateToken = (userID: number) => {
         { id: userID },
         SECRET_KEY,
         {
-            expiresIn: "1d",
+            expiresIn: "7d",
         }, // 이 신분증이 발급 시간으로부터 하루동안만 유효하도록 제한 }
     );
 };
