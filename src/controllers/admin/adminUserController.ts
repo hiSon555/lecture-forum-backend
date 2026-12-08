@@ -107,7 +107,6 @@ const updateUser = async (req: Request<{ id: string }>, res: Response) => {
             throw new Error("유효하지 않은 사용자 ID 입니다.");
         }
         // 들어온 req.body 의 내용을 분해
-
         const { password, ...data }: AdminUpdateUserInputType = req.body;
 
         // prisma에게 전달할 내용을 재조립
