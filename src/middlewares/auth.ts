@@ -18,7 +18,7 @@ import jwt from "jsonwebtoken";
 
 // Request를 상속 시키기 위해 @types/express-serve-static-core 라는 보조 패키지를 devDependencies에 설치하고
 // <> (제네릭)을 붙여줄 필요가 있음
-interface AuthRequest<
+export interface AuthRequest<
     P = core.ParamsDictionary,
     ResBody = any,
     ReqBody = any,

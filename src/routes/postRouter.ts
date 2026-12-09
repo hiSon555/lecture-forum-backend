@@ -1,0 +1,13 @@
+import { Router } from "express";
+import { authenticate } from "../middlewares/auth.ts";
+import postController from "../controllers/postController.ts";
+import { validate } from "../middlewares/validate.ts";
+import { createPostSchema } from "../schemas/post/createPost.ts";
+
+const router = Router();
+
+router.post("/", authenticate, validate(createPostSchema), postController.createPost);
+
+
+
+export default router;
