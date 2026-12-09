@@ -6,13 +6,17 @@ const getCategoryById = async (id: number) => {
     return await prisma.category.findUnique({ where: { id } });
 };
 
-const getCategoryList = async () => {
+const getCategoryList = async (status?: CategoryState) => {
     // 목록 전체를 prisma를 통해 SELECT 해야 함
     // SELECT * FROM category ORDER BY id desc
 
     // findUnique() -> 고유값을 통해 1개의 행 데이터만 가져오는 메서드
     // findMany() -> 여러 개의 행(row) 데이터를 가져올 때 사용할 수 있는 메서드
+
+    // 관리자 측에서 이 서비스를 사용했을 땐 필요없었지만,
+    // 사용자 측에서 사용할 땐 WHERE절이 필요함 => 매개변수를 바꿔줘야 함
     return await prisma.category.findMany({
+        where: status ? { status } : {},
         orderBy: {
             id: "desc"
         }
