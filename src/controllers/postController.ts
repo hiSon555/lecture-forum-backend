@@ -5,6 +5,43 @@ import { PostCreateInput, PostUpdateInput } from "../generated/prisma/models/Pos
 import postService from "../services/postService.ts";
 import { UpdatePostInputType } from "../schemas/post/updatePost.ts";
 
+const getPostById = async (req: AuthRequest, res: Response) => {
+    try {
+        const id = Number(req.params.id);
+        if (isNaN(id)) {
+            res.status(400).send({
+                message: "유효하지 않은 게시글 ID 입니다.",
+            });
+            return;
+        }
+
+        // 현재 게시글의 views를 알아야, +1한 값을 업데이트할 수 있음
+        const post = await postService.getPostById(id);
+        if (!post) {
+            res.status(404).json({
+                message: "조회하려는 게시글이 존재하지 않습니다."
+            })
+            return;
+        }
+        const input: PostUpdateInput = {
+            views: post.views + 1
+        }
+        const result = await postService.updatePost(id, input)
+
+
+        res.status(200).json({
+            message: "게시글을 성공적으로 불러왔습니다.",
+            data: result,
+        });
+
+    } catch (err) {
+        console.log(err);
+        res.status(500).json({
+            message: "게시글 조회 시 서버 오류가 발생하였습니다."
+        })
+    }
+}
+
 const createPost = async (req: AuthRequest, res: Response) => {
     try {
         // req.body 에서 내용을 꺼내서
@@ -70,60 +107,6 @@ const updatePost = async (req: AuthRequest, res: Response) => {
         const post = await postService.getPostById(id);
         if (!post) {
             res.status(404).json({
-                message: "수정하려는 게시글이 존재하지 않습니다.",
-            });
-            return;
-        }
-        // 글쓴이가 맞는지 체크
-        if (post.userId === user.id) {
-            res.status(403).json({
-                message: "게시글 수정에 대한 권한이 존재하지 않습니다.",
-            });
-            return;
-        }
-
-        // 서비스에게 보낼 update 재조립
-        const input: PostUpdateInput = {
-            deletedAt: new Date(),
-        };
-
-        // 서비스에게 보내고
-        const result = await postService.updatePost(id, input);
-
-        res.status(200).json({
-            message: "게시글 수정이 성공되었습니다.",
-            data: result,
-        });
-    } catch (err) {
-        console.log(err);
-        res.status(500).json({
-            message: "게시글 수정 중 서버 에러가 발생하였습니다.",
-        });
-    }
-};
-
-const deletePost = async (req: AuthRequest, res: Response) => {
-    try {
-        // 글 번호 꺼내고
-        const id = Number(req.params.id);
-        if (isNaN(id)) {
-            res.status(400).json({
-                message: "게시글 번호가 잘못 입력되었습니다.",
-            });
-            return;
-        }
-        // 사용자 정보 꺼내고
-        const user = req.user;
-        if (!user) {
-            res.status(401).json({
-                message: "로그인이 필요한 서비스입니다.",
-            });
-            return;
-        }
-        // 글 정보를 가져오고
-        const post = await postService.getPostById(id);
-        if (!post) {
-            res.status(404).json({
                 message: "삭제할 게시글이 존재하지 않습니다.",
             });
             return;
@@ -162,7 +145,63 @@ const deletePost = async (req: AuthRequest, res: Response) => {
     }
 }
 
+const deletePost = async (req: AuthRequest, res: Response) => {
+    try {
+        // 글 번호 꺼내고
+        const id = Number(req.params.id);
+        if (isNaN(id)) {
+            res.status(400).json({
+                message: "게시글 번호가 잘못 입력되었습니다.",
+            });
+            return;
+        }
+        // 사용자 정보 꺼내고
+        const user = req.user;
+        if (!user) {
+            res.status(401).json({
+                message: "로그인이 필요한 서비스입니다.",
+            });
+            return;
+        }
+        // 글 정보를 가져오고
+        const post = await postService.getPostById(id);
+        if (!post) {
+            res.status(404).json({
+                message: "수정하려는 게시글이 존재하지 않습니다.",
+            });
+            return;
+        }
+        // 글쓴이가 맞는지 체크
+        if (post.userId === user.id) {
+            res.status(403).json({
+                message: "게시글 수정에 대한 권한이 존재하지 않습니다.",
+            });
+            return;
+        }
+
+        // 서비스에게 보낼 delete 갱신
+        const input: PostUpdateInput = {
+            deletedAt: new Date(),
+        };
+
+        // 서비스에게 보내고
+        const result = await postService.updatePost(id, input);
+
+        res.status(200).json({
+            message: "게시글 수정이 성공되었습니다.",
+            data: result,
+        });
+    } catch (err) {
+        console.log(err);
+        res.status(500).json({
+            message: "게시글 수정 중 서버 에러가 발생하였습니다.",
+        });
+    }
+};
+
 export default {
+    getPostById,
     createPost,
     updatePost,
+    deletePost,
 };
