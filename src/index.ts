@@ -32,7 +32,7 @@ app.use(cors({ origin: "http://localhost:5173", credentials: true }));
 // 이 앱에 Request가 들어올 때의 경로를 읽어서
 // 첫 번째 매개변수의 값인 '/user' 로 시작하면 => 두 번째 매개변수의 파일로 Routing 시킴
 app.use("/user", userRouter);
-app.use("/categoy", categoryRouter)
+app.use("/category", categoryRouter)
 
 // 관리자가 사용해야 하는 라우팅 등록
 app.use("/admin", adminRouter);

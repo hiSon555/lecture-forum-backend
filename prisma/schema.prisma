@@ -49,6 +49,8 @@ model User {
   address2    String?
   gender      GenderType
   role        RoleType   @default(USER)
+
+  posts Post[] // User가 부모(1)이고, Post가 자식(n)
 }
 
 model Category {
@@ -57,4 +59,33 @@ model Category {
   updatedAt DateTime      @updatedAt
   name      String        @unique
   status    CategoryState @default(ACTIVE)
+
+  posts Post[]
+}
+
+model Post {
+  id          Int       @id @default(autoincrement())
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+  deletedAt   DateTime?
+  title       String
+  // Prisma에 써주는 String 타입은, 사실은 varchar(191)이 디폴트
+  // 글 내용이 담겨야 하는 'content'는 191자로는 모자름
+  // DB의 타입이 varchar(191)이 아닌, text 타입으로 바꿔주고 싶음
+  content     String    @db.Text
+  views       Int       @default(0)
+  // 투표글이 아니라 일반글을 적게도 허용해주고 싶음
+  // status를 통해 "NORMAL" | "VOTE" 나누어 관리할 수도 있지만,
+  // 굳이 그렇게 status를 추가하지 않고, NULL이라면 일반글로 처리하도록
+  option1Text String?
+  option2Text String?
+  // (실제 칼럼) 이 Post가 관계를 맺고 있는 사용자Id가 여기에 저장
+  userId      Int?
+  // 이 아래 칼럼은 실제로 DB에 저장되는 칼럼이 아님
+  // Prisma가 자동으로 userId 칼럼을 읽어서 덧붙여주는 가상 칼럼
+  // fields에 들어가는 [] 값 : 관계를 맺고 있는 테이블에서 조회해야 하는 PK 값이 기록된 칼럼
+  // references에 들어가는 [] 값 : fields의 값으로 찾아봐야 되는 부모 칼럼
+  user        User?     @relation(fields: [userId], references: [id])
+  categoryId  Int
+  category    Category  @relation(fields: [categoryId], references: [id])
 }
