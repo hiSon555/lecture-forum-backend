@@ -1,8 +1,9 @@
 import { Response } from "express";
 import { CreatePostInputType } from "../schemas/post/createPost.ts";
 import { AuthRequest } from "../middlewares/auth.ts";
-import { PostCreateInput } from "../generated/prisma/models/Post.ts";
+import { PostCreateInput, PostUpdateInput } from "../generated/prisma/models/Post.ts";
 import postService from "../services/postService.ts";
+import { UpdatePostInputType } from "../schemas/post/updatePost.ts";
 
 const createPost = async (req: AuthRequest, res: Response) => {
     try {
@@ -47,6 +48,67 @@ const createPost = async (req: AuthRequest, res: Response) => {
     }
 };
 
+const updatePost = async (req: AuthRequest, res: Response) => {
+    try {
+        // 글 번호 꺼내고
+        const id = Number(req.params.id);
+        if (isNaN(id)) {
+            res.status(400).json({
+                message: "게시글 번호가 잘못 입력되었습니다.",
+            });
+            return;
+        }
+        // 사용자 정보 꺼내고
+        const user = req.user;
+        if (!user) {
+            res.status(401).json({
+                message: "로그인이 필요한 서비스입니다.",
+            });
+            return;
+        }
+        // 글 정보를 가져오고
+        const post = await postService.getPostById(id);
+        if (!post) {
+            res.status(404).json({
+                message: "수정하려는 게시글이 존재하지 않습니다.",
+            });
+            return;
+        }
+        // 글쓴이가 맞는지 체크
+        if (post.userId === user.id) {
+            res.status(403).json({
+                message: "게시글 수정에 대한 권한이 존재하지 않습니다.",
+            });
+            return;
+        }
+
+        // req.body 에서 입력값 꺼내고
+        const { title, content, option1Text, option2Text }: UpdatePostInputType = req.body;
+
+        // 서비스에게 보낼 update 재조립
+        const input: PostUpdateInput = {
+            title,
+            content,
+            option1Text: option1Text ?? null,
+            option2Text: option2Text ?? null,
+        };
+
+        // 서비스에게 보내고
+        const result = await postService.updatePost(id, input);
+
+        res.status(200).json({
+            message: "게시글 수정이 성공되었습니다.",
+            data: result,
+        });
+    } catch (err) {
+        console.log(err);
+        res.status(500).json({
+            message: "게시글 수정 중 서버 에러가 발생하였습니다.",
+        });
+    }
+};
+
 export default {
     createPost,
+    updatePost,
 };
