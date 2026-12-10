@@ -88,4 +88,21 @@ model Post {
   user        User?     @relation(fields: [userId], references: [id])
   categoryId  Int
   category    Category  @relation(fields: [categoryId], references: [id])
+
+  // 앞으로 부모 테이블인 user 또는 category의 데이터를 조회할 때,
+  // 빈번하게 post 테이블의 데이터도 'WHERE userId = ?' 또는 'WHERE categoryId = ?'가
+  // 붙어서 검색이 일어나겠다는 사실을 알 수 있음
+
+  // 인덱스(INDEX) <- 색인을 만들어서 빠르게 검색하기 위한 장치
+  //                 기본적으로 PrimaryKey는 검색 대상이 되기에 기본 설정이 되어있음
+
+  // @@index([userId, categoryId]) => WHERE userId = ? AND categoryId = ?
+  @@index([userId])           //  => WHERE userId = ?
+  @@index([categoryId])       //  => WHERE categoryId = ?
+
+  // DB의 성능 - 최적화 라는 이야기는 '검색을 얼마나 빨리 해오느냐'
+  // 내 프로그램에서 빈번하게 사용되는 조건(WHERE)을 파악하고 알맞은 INDEX를 걸어주는 것
+
+  // 반대로 인덱스가 너무 많아지면 DB가 검색할 때 참조해야 되는 INDEX가 너무 많아짐
+  // 최적화를 잘 한다 -> 인덱스 설정의 스윗 스팟을 찾아내는 일
 }
