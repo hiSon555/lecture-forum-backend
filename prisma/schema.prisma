@@ -80,12 +80,12 @@ model Post {
   option1Text String?
   option2Text String?
   // (실제 칼럼) 이 Post가 관계를 맺고 있는 사용자Id가 여기에 저장
-  userId      Int?
+  userId      Int
   // 이 아래 칼럼은 실제로 DB에 저장되는 칼럼이 아님
   // Prisma가 자동으로 userId 칼럼을 읽어서 덧붙여주는 가상 칼럼
   // fields에 들어가는 [] 값 : 관계를 맺고 있는 테이블에서 조회해야 하는 PK 값이 기록된 칼럼
   // references에 들어가는 [] 값 : fields의 값으로 찾아봐야 되는 부모 칼럼
-  user        User?     @relation(fields: [userId], references: [id])
+  user        User     @relation(fields: [userId], references: [id])
   categoryId  Int
   category    Category  @relation(fields: [categoryId], references: [id])
 
