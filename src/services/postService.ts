@@ -23,6 +23,20 @@ const getPostList = async (categoryId: number | undefined, page: number, size: n
         },
         skip: (page - 1) * size,
         take: size,
+        include: {
+            user: {
+                select: {
+                    id: true,
+                    nickName: true,
+                }
+            },
+            category: {
+               select: {
+                   id: true,
+                   name: true
+               }
+            }
+        }
     });
 
     const total = await prisma.post.count({
