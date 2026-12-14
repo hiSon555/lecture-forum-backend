@@ -201,7 +201,7 @@ const deletePost = async (req: AuthRequest, res: Response) => {
             return;
         }
         // 글쓴이가 맞는지 체크
-        if (post.userId === user.id) {
+        if (post.userId !== user.id) {
             res.status(403).json({
                 message: "게시글 삭제에 대한 권한이 존재하지 않습니다.",
             });
