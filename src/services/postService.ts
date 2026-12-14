@@ -4,7 +4,24 @@ import { Post } from "../generated/prisma/client.ts";
 
 const getPostById = async (id: number) => {
     return await prisma.post.findUnique({
-        where: { id },
+        where: {
+            id,
+            deletedAt: null,
+        },
+        include: {
+            user: {
+                select: {
+                    id: true,
+                    nickName: true,
+                },
+            },
+            category: {
+                select: {
+                    id: true,
+                    name: true,
+                },
+            },
+        },
     });
 };
 
@@ -28,15 +45,15 @@ const getPostList = async (categoryId: number | undefined, page: number, size: n
                 select: {
                     id: true,
                     nickName: true,
-                }
+                },
             },
             category: {
-               select: {
-                   id: true,
-                   name: true
-               }
-            }
-        }
+                select: {
+                    id: true,
+                    name: true,
+                },
+            },
+        },
     });
 
     const total = await prisma.post.count({
@@ -47,9 +64,9 @@ const getPostList = async (categoryId: number | undefined, page: number, size: n
         page,
         size,
         list,
-        total
-    }
-}
+        total,
+    };
+};
 
 const createPost = async (data: PostCreateInput) => {
     return await prisma.post.create({
@@ -61,10 +78,24 @@ const updatePost = async (id: number, data: PostUpdateInput) => {
     return await prisma.post.update({
         data,
         where: {
-          id
+            id,
         },
-    })
-}
+        include: {
+            user: {
+                select: {
+                    id: true,
+                    nickName: true,
+                },
+            },
+            category: {
+                select: {
+                    id: true,
+                    name: true,
+                },
+            },
+        },
+    });
+};
 
 export default {
     getPostById,
