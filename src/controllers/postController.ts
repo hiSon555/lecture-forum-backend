@@ -137,14 +137,15 @@ const updatePost = async (req: AuthRequest, res: Response) => {
         const post = await postService.getPostById(id);
         if (!post) {
             res.status(404).json({
-                message: "삭제할 게시글이 존재하지 않습니다.",
+                message: "수정하려는 게시글이 존재하지 않습니다.",
             });
             return;
         }
         // 글쓴이가 맞는지 체크
         if (post.userId !== user.id) {
             res.status(403).json({
-                message: "게시글 삭제에 대한 권한이 존재하지 않습니다.",
+                message:
+                    "게시글 수정에 대한 권한이 존재하지 않습니다.",
             });
             return;
         }
@@ -162,13 +163,13 @@ const updatePost = async (req: AuthRequest, res: Response) => {
         const result = await postService.updatePost(id, input);
 
         res.status(200).json({
-            message: "게시글 삭제가 성공되었습니다.",
+            message: "게시글 수정이 완료되었습니다.",
             data: result,
         });
     } catch (err) {
         console.log(err);
         res.status(500).json({
-            message: "게시글 삭제 중 서버 에러가 발생하였습니다.",
+            message: "게시글 수정 중 서버 에러가 발생하였습니다.",
         });
     }
 };
@@ -195,14 +196,14 @@ const deletePost = async (req: AuthRequest, res: Response) => {
         const post = await postService.getPostById(id);
         if (!post) {
             res.status(404).json({
-                message: "수정하려는 게시글이 존재하지 않습니다.",
+                message: "삭제할 게시글이 존재하지 않습니다.",
             });
             return;
         }
         // 글쓴이가 맞는지 체크
         if (post.userId === user.id) {
             res.status(403).json({
-                message: "게시글 수정에 대한 권한이 존재하지 않습니다.",
+                message: "게시글 삭제에 대한 권한이 존재하지 않습니다.",
             });
             return;
         }
@@ -216,13 +217,13 @@ const deletePost = async (req: AuthRequest, res: Response) => {
         const result = await postService.updatePost(id, input);
 
         res.status(200).json({
-            message: "게시글 수정이 성공되었습니다.",
+            message: "게시글 삭제가 완료되었습니다.",
             data: result,
         });
     } catch (err) {
         console.log(err);
         res.status(500).json({
-            message: "게시글 수정 중 서버 에러가 발생하였습니다.",
+            message: "게시글 삭제 중 서버 에러가 발생하였습니다.",
         });
     }
 };
