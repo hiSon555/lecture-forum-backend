@@ -4,6 +4,16 @@ import { AuthRequest } from "../middlewares/auth.ts";
 import { PostCreateInput, PostUpdateInput } from "../generated/prisma/models/Post.ts";
 import postService from "../services/postService.ts";
 import { UpdatePostInputType } from "../schemas/post/updatePost.ts";
+import { VotePostInputType } from "../schemas/post/votePostSchema.ts";
+import {
+    VoteCreateInput,
+    VoteWhereInput,
+    VoteWhereUniqueInput,
+} from "../generated/prisma/models/Vote.ts";
+import voteServices from "../services/voteServices.ts";
+import {
+    PrismaClientKnownRequestError,
+} from "../generated/prisma/internal/prismaNamespace.ts";
 
 const getPostList = async (req: AuthRequest, res: Response) => {
     try {
@@ -144,8 +154,7 @@ const updatePost = async (req: AuthRequest, res: Response) => {
         // 글쓴이가 맞는지 체크
         if (post.userId !== user.id) {
             res.status(403).json({
-                message:
-                    "게시글 수정에 대한 권한이 존재하지 않습니다.",
+                message: "게시글 수정에 대한 권한이 존재하지 않습니다.",
             });
             return;
         }
@@ -156,7 +165,7 @@ const updatePost = async (req: AuthRequest, res: Response) => {
         // 서비스에게 보낼 update 재조립
         const input: PostUpdateInput = {
             title,
-            content
+            content,
         };
 
         // 서비스에게 보내고
@@ -228,10 +237,106 @@ const deletePost = async (req: AuthRequest, res: Response) => {
     }
 };
 
+const votePost = async (req: AuthRequest<{ id: string }>, res: Response) => {
+    try {
+        // 사용자의 userId
+        if (!req.user) {
+            res.status(401).json({
+                message: "인증되지 않은 사용자입니다.",
+            });
+            return;
+        }
+        const userId = req.user.id;
+
+        // 동적라우팅에서 postId
+        const postId = Number(req.params.id);
+        if (isNaN(postId)) {
+            res.status(400).json({
+                message: "유효하지 않은 게시물 ID입니다.",
+            });
+            return;
+        }
+
+        // body에서 option
+        const { option }: VotePostInputType = req.body;
+
+        const data: VoteCreateInput = {
+            option: option,
+            user: { connect: { id: userId } },
+            post: { connect: { id: postId } },
+        };
+
+        const result = await voteServices.createVote(data);
+        res.status(200).json({
+            message: "투표가 성공적으로 저장되었습니다.",
+            data: result,
+        })
+    } catch (err) {
+        // unique 조건에 중복 체크 탈락
+        if (err instanceof PrismaClientKnownRequestError) {
+            if (err.code === "P2002" ) {
+                // 중복값이 있을 때의 에러코드
+                res.status(409).json({
+                    message: "투표 이력이 이미 존재합니다."
+                });
+            }
+            if (err.code === "P2025") {
+                // 연결하려고 하는 대상이 존재하지 않을 때의 에러 코드
+                res.status(400).json({
+                    message:"투표하려는 대상이 존재하지 않습니다."
+                })
+            }
+        }
+        // postId를 연결할 수 없다는 에러
+        console.log(err);
+    }
+};
+
+const cancelVotePost = async (req: AuthRequest<{ id: string}>, res: Response) => {
+    try {
+        // 사용자의 userId
+        if (!req.user) {
+            res.status(401).json({
+                message: "인증되지 않은 사용자입니다.",
+            });
+            return;
+        }
+        const userId = req.user.id;
+
+        // 동적라우팅에서 postId
+        const postId = Number(req.params.id);
+        if (isNaN(postId)) {
+            res.status(400).json({
+                message: "유효하지 않은 게시물 ID입니다.",
+            });
+            return;
+        }
+
+        const where: VoteWhereUniqueInput = {
+          userId_postId: { userId, postId}
+        };
+
+        const result = await voteServices.deleteVote(where);
+        res.status(200).json({
+            message: "투표 삭제가 완료되었습니다.",
+            data: result,
+        })
+
+    } catch (err) {
+        // DELETE 작업은 조건에 해당하는 것이 없어도 '성공'으로 처리되기에
+        // 그에 대해서 '없기에 실패 처리'하고 싶으면 에러를 만들어서 처리할 필요는 있음
+        res.status(500).json({
+            message: "삭제 작업이 서버 에러로 실패되었습니다."
+        })
+    }
+}
+
 export default {
     getPostList,
     getPostById,
     createPost,
     updatePost,
     deletePost,
+    votePost,
+    cancelVotePost,
 };

@@ -51,6 +51,7 @@ model User {
   role        RoleType   @default(USER)
 
   posts Post[] // User가 부모(1)이고, Post가 자식(n)
+  Votes Vote[]
 }
 
 model Category {
@@ -85,7 +86,7 @@ model Post {
   // Prisma가 자동으로 userId 칼럼을 읽어서 덧붙여주는 가상 칼럼
   // fields에 들어가는 [] 값 : 관계를 맺고 있는 테이블에서 조회해야 하는 PK 값이 기록된 칼럼
   // references에 들어가는 [] 값 : fields의 값으로 찾아봐야 되는 부모 칼럼
-  user        User     @relation(fields: [userId], references: [id])
+  user        User      @relation(fields: [userId], references: [id])
   categoryId  Int
   category    Category  @relation(fields: [categoryId], references: [id])
 
@@ -96,13 +97,33 @@ model Post {
   // 인덱스(INDEX) <- 색인을 만들어서 빠르게 검색하기 위한 장치
   //                 기본적으로 PrimaryKey는 검색 대상이 되기에 기본 설정이 되어있음
 
-  // @@index([userId, categoryId]) => WHERE userId = ? AND categoryId = ?
-  @@index([userId])           //  => WHERE userId = ?
-  @@index([categoryId])       //  => WHERE categoryId = ?
-
   // DB의 성능 - 최적화 라는 이야기는 '검색을 얼마나 빨리 해오느냐'
   // 내 프로그램에서 빈번하게 사용되는 조건(WHERE)을 파악하고 알맞은 INDEX를 걸어주는 것
 
   // 반대로 인덱스가 너무 많아지면 DB가 검색할 때 참조해야 되는 INDEX가 너무 많아짐
   // 최적화를 잘 한다 -> 인덱스 설정의 스윗 스팟을 찾아내는 일
+  votes Vote[]
+
+  // @@index([userId, categoryId]) => WHERE userId = ? AND categoryId = ?
+  @@index([userId]) //  => WHERE userId = ?
+  @@index([categoryId]) //  => WHERE categoryId = ?
+}
+
+model Vote {
+  id        Int      @id @default(autoincrement())
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  option    Int
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  postId    Int
+  post      Post     @relation(fields: [postId], references: [id])
+
+  // 투표는 1인 1투표를 기본으로 하니까
+  // userId에 unique를 걸면 그 사람은 모든 글을 통틀어서 하나의 게시글에만 투표가 가능해짐 (x)
+  // postId에 unique를 걸면 모든 사람 중 한 사람만이 그 게시글에 투표가 가능해짐 (x)
+  // 'A가 1번 게시글엔 한 번만 투표가 가능하다' => userId와 postId에 동시에 unique를 걸어야 함
+  @@unique([userId, postId])
+  @@index([userId])
+  @@index([postId])
 }
