@@ -57,6 +57,18 @@ const getPostById = async (req: AuthRequest, res: Response) => {
             return;
         }
 
+        // 이 게시글에 요청한 사용자가 투푤흘 했는지 안했는지 여부 판별
+        const userId = Number(req.user?.id);
+        const where: VoteWhereInput = {
+            userId: userId,
+            postId: id,
+        }
+
+        const hasVoted = await voteServices.getVoted(where);
+
+        // 이 게시글에 1번 항목 투표 수와 2번 항목 투표수, 총 투표수를 가져옴
+        const count = await voteServices.getCount(id);
+
         // 현재 게시글의 views를 알아야, +1한 값을 업데이트할 수 있음
         const post = await postService.getPostById(id);
         if (!post) {
@@ -72,7 +84,13 @@ const getPostById = async (req: AuthRequest, res: Response) => {
 
         res.status(200).json({
             message: "게시글을 성공적으로 불러왔습니다.",
-            data: result,
+            data: {
+                post: result,
+                vote: {
+                    hasVoted,
+                    ...count
+                }
+            }
         });
     } catch (err) {
         console.log(err);

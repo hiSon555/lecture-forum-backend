@@ -6,7 +6,8 @@
     "scripts": {
         "dev": "tsx watch src/index.ts",
         "prisma:migrate": "prisma migrate dev",
-        "prisma:generate": "prisma generate"
+        "prisma:generate": "prisma generate",
+        "seed:user": "tsx seed/user.ts"
     },
     "keywords": [],
     "author": "",
