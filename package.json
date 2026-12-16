@@ -8,7 +8,8 @@
         "prisma:migrate": "prisma migrate dev",
         "prisma:generate": "prisma generate",
         "seed:user": "tsx seed/user.ts",
-        "seed:post": "tsx seed/post.ts"
+        "seed:post": "tsx seed/post.ts",
+        "seed:vote": "tsx seed/vote.ts"
     },
     "keywords": [],
     "author": "",

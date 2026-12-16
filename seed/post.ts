@@ -59,12 +59,12 @@ async function seedPosts(count: number) {
             for (let i = 0; i < count; i++) {
                 const topic = mockPostList[Math.floor(Math.random() * mockPostList.length)];
                 if (!topic) {
-                    return;
+                    break;
                 }
 
                 const user = users[Math.floor(Math.random() * users.length)];
                 if (!user) {
-                    return;
+                    break;
                 }
 
                 const dummyData = {
@@ -78,7 +78,7 @@ async function seedPosts(count: number) {
 
                 try {
                     await postService.createPost(dummyData);
-                    console.error(`[${i + 1}/${count}] 카테고리ID(${category.id}) 생성 성공`);
+                    console.log(`[${i + 1}/${count}] 카테고리ID(${category.id}) 생성 성공`);
 
                 } catch (err) {
                     console.error(`[${i + 1}/${count}] 카테고리ID(${category.id}) 생성 실패`);
