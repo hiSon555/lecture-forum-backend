@@ -9,7 +9,7 @@ const router = Router();
 router.get("/", );
 router.post("/:postId", authenticate, validate(ReplySchema), replyController.createReply);
 router.put("/:replyId", authenticate, validate(ReplySchema), replyController.updateReply);
-router.delete("/:replyId", authenticate,);
+router.delete("/:replyId", authenticate, replyController.deleteReply);
 
 
 export default router;

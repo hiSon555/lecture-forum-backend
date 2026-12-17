@@ -112,7 +112,56 @@ const updateReply = async (req: AuthRequest<{replyId: string}>, res: Response) =
     }
 };
 
-const deleteReply = async (req: AuthRequest, res: Response) => {};
+const deleteReply = async (req: AuthRequest<{ replyId: string}>, res: Response) => {
+    try {
+        const user = req.user;
+        if (!user) {
+            res.status(401).json({
+                message: "로그인이 필요한 서비스입니다.",
+            });
+            return;
+        }
+
+        const replyId = Number(req.params.replyId);
+        if (isNaN(replyId)) {
+            res.status(400).json({
+                message: "삭제하려는 댓글을 확인할 수 없습니다.",
+            });
+            return;
+        }
+
+        const prev = await replyService.getReplyById(replyId);
+        if (!prev) {
+            res.status(404).json({
+                message: "삭제하려는 댓글을 확인할 수 없습니다.",
+            });
+            return;
+        }
+
+        if (prev.userId !== user.id) {
+            res.status(403).json({
+                message: "댓글 삭제에 대한 권한이 존재하지 않습니다.",
+            });
+            return;
+        }
+
+        const input: ReplyUpdateInput = {
+            deletedAt: new Date()
+        };
+
+        const result = await replyService.updateReply(replyId, input);
+
+        res.status(200).json({
+            message: "댓글 삭제가 완료되었습니다.",
+            data: result,
+        });
+    } catch (err) {
+        console.log(err);
+        res.status(500).json({
+            message: "게시글 삭제 중 서버 에러가 발생하였습니다.",
+        });
+    }
+};
 
 export default {
     getReplyList,
