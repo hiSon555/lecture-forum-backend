@@ -1,6 +1,5 @@
 import { PostCreateInput, PostUpdateInput } from "../generated/prisma/models/Post.ts";
 import prisma from "../config/prisma.ts";
-import { Post } from "../generated/prisma/client.ts";
 
 const getPostById = async (id: number) => {
     return await prisma.post.findUnique({

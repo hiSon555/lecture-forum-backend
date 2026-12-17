@@ -5,7 +5,31 @@ import { ReplyCreateInput, ReplyUpdateInput } from "../generated/prisma/models/R
 import replyService from "../services/replyService.ts";
 import { PrismaClientKnownRequestError } from "../generated/prisma/internal/prismaNamespace.ts";
 
-const getReplyList = async (req: Request, res: Response) => {};
+const getReplyList = async (req: Request<{ postId: string }>, res: Response) => {
+    try {
+        const postId = Number(req.params.postId);
+        if (isNaN(postId)) {
+            res.status(400).json({
+                message: "댓글을 작성할 글이 존재하지 않습니다.",
+            });
+            return;
+        }
+        const page = Number(req.query.page) || 1;
+        const size = Number(req.query.size) || 1;
+
+        const result = await replyService.getReplyList(postId, page, size);
+
+        res.status(200).json({
+            message: "댓글 목록을 성공적으로 불러왔습니다.",
+            data: result,
+        });
+    } catch (err) {
+        console.log(err);
+        res.status(500).json({
+            message: "댓글 목록을 불러오는데 서버 오류가 발생되었습니다.",
+        });
+    }
+};
 
 const createReply = async (req: AuthRequest<{ postId: string }>, res: Response) => {
     try {
@@ -57,7 +81,7 @@ const createReply = async (req: AuthRequest<{ postId: string }>, res: Response) 
     }
 };
 
-const updateReply = async (req: AuthRequest<{replyId: string}>, res: Response) => {
+const updateReply = async (req: AuthRequest<{ replyId: string }>, res: Response) => {
     try {
         const user = req.user;
         if (!user) {
@@ -67,7 +91,7 @@ const updateReply = async (req: AuthRequest<{replyId: string}>, res: Response) =
             return;
         }
 
-        const replyId = Number(req.params.replyId)
+        const replyId = Number(req.params.replyId);
         if (isNaN(replyId)) {
             res.status(400).json({
                 message: "수정하려는 댓글을 확인할 수 없습니다.",
@@ -81,7 +105,7 @@ const updateReply = async (req: AuthRequest<{replyId: string}>, res: Response) =
         const prev = await replyService.getReplyById(replyId);
         if (!prev) {
             res.status(404).json({
-                message: "수정하려는 댓글을 확인할 수 없습니다."
+                message: "수정하려는 댓글을 확인할 수 없습니다.",
             });
             return;
         }
@@ -102,17 +126,16 @@ const updateReply = async (req: AuthRequest<{replyId: string}>, res: Response) =
         res.status(200).json({
             message: "댓글 수정이 완료되었습니다.",
             data: result,
-        })
-
+        });
     } catch (err) {
         console.log(err);
         res.status(500).json({
-            message: "댓글 수정 중 서버에러가 발생되었습니다."
+            message: "댓글 수정 중 서버에러가 발생되었습니다.",
         });
     }
 };
 
-const deleteReply = async (req: AuthRequest<{ replyId: string}>, res: Response) => {
+const deleteReply = async (req: AuthRequest<{ replyId: string }>, res: Response) => {
     try {
         const user = req.user;
         if (!user) {
@@ -146,7 +169,7 @@ const deleteReply = async (req: AuthRequest<{ replyId: string}>, res: Response) 
         }
 
         const input: ReplyUpdateInput = {
-            deletedAt: new Date()
+            deletedAt: new Date(),
         };
 
         const result = await replyService.updateReply(replyId, input);
