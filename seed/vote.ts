@@ -5,7 +5,6 @@ import userService from "../src/services/userService.ts";
 import prisma from "../src/config/prisma.ts";
 import { VoteCreateInput } from "../src/generated/prisma/models/Vote.ts";
 import voteServices from "../src/services/voteServices.ts";
-import { User } from "../src/generated/prisma/client.ts";
 
 async function seedVotes(count: number) {
     try {

@@ -52,6 +52,7 @@ model User {
 
   posts Post[] // User가 부모(1)이고, Post가 자식(n)
   Votes Vote[]
+  replies Reply[]
 }
 
 model Category {
@@ -103,6 +104,7 @@ model Post {
   // 반대로 인덱스가 너무 많아지면 DB가 검색할 때 참조해야 되는 INDEX가 너무 많아짐
   // 최적화를 잘 한다 -> 인덱스 설정의 스윗 스팟을 찾아내는 일
   votes Vote[]
+  replies Reply[]
 
   // @@index([userId, categoryId]) => WHERE userId = ? AND categoryId = ?
   @@index([userId]) //  => WHERE userId = ?
@@ -124,6 +126,22 @@ model Vote {
   // postId에 unique를 걸면 모든 사람 중 한 사람만이 그 게시글에 투표가 가능해짐 (x)
   // 'A가 1번 게시글엔 한 번만 투표가 가능하다' => userId와 postId에 동시에 unique를 걸어야 함
   @@unique([userId, postId])
+  @@index([userId])
+  @@index([postId])
+}
+
+model Reply {
+  id        Int       @id @default(autoincrement())
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+  content String  @db.Text
+
+  userId    Int
+  user      User     @relation(fields: [userId], references: [id])
+  postId    Int
+  post      Post     @relation(fields: [postId], references: [id])
+
   @@index([userId])
   @@index([postId])
 }
