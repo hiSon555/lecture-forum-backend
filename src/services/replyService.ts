@@ -22,7 +22,7 @@ const getReplyList = async (postId: number, page: number, size: number) => {
             user: {
                 select: {
                     id: true,
-                    nickname: true,
+                    nickName: true,
                 },
             },
         },

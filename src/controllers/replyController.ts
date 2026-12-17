@@ -15,7 +15,7 @@ const getReplyList = async (req: Request<{ postId: string }>, res: Response) => 
             return;
         }
         const page = Number(req.query.page) || 1;
-        const size = Number(req.query.size) || 1;
+        const size = Number(req.query.size) || 20;
 
         const result = await replyService.getReplyList(postId, page, size);
 
