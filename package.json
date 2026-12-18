@@ -9,7 +9,8 @@
         "prisma:generate": "prisma generate",
         "seed:user": "tsx seed/user.ts",
         "seed:post": "tsx seed/post.ts",
-        "seed:vote": "tsx seed/vote.ts"
+        "seed:vote": "tsx seed/vote.ts",
+        "seed:reply": "tsx seed/reply.ts"
     },
     "keywords": [],
     "author": "",
