@@ -50,9 +50,10 @@ model User {
   gender      GenderType
   role        RoleType   @default(USER)
 
-  posts Post[] // User가 부모(1)이고, Post가 자식(n)
-  Votes Vote[]
-  replies Reply[]
+  posts     Post[] // User가 부모(1)이고, Post가 자식(n)
+  Votes     Vote[]
+  replies   Reply[]
+  inquiries Inquiry[]
 }
 
 model Category {
@@ -103,7 +104,7 @@ model Post {
 
   // 반대로 인덱스가 너무 많아지면 DB가 검색할 때 참조해야 되는 INDEX가 너무 많아짐
   // 최적화를 잘 한다 -> 인덱스 설정의 스윗 스팟을 찾아내는 일
-  votes Vote[]
+  votes   Vote[]
   replies Reply[]
 
   // @@index([userId, categoryId]) => WHERE userId = ? AND categoryId = ?
@@ -135,13 +136,29 @@ model Reply {
   createdAt DateTime  @default(now())
   updatedAt DateTime  @updatedAt
   deletedAt DateTime?
-  content String  @db.Text
+  content   String    @db.Text
 
-  userId    Int
-  user      User     @relation(fields: [userId], references: [id])
-  postId    Int
-  post      Post     @relation(fields: [postId], references: [id])
+  userId Int
+  user   User @relation(fields: [userId], references: [id])
+  postId Int
+  post   Post @relation(fields: [postId], references: [id])
 
   @@index([userId])
   @@index([postId])
+}
+
+model Inquiry {
+  id        Int       @id @default(autoincrement())
+  createdAt DateTime  @default(now())
+  updatedAt DateTime  @updatedAt
+  deletedAt DateTime?
+  title     String
+  content   String    @db.Text
+  answer    String?   @db.Text
+  answerdAt DateTime?
+
+  userId Int
+  user   User @relation(fields: [userId], references: [id])
+
+  @@index([userId])
 }
