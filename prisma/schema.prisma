@@ -155,7 +155,7 @@ model Inquiry {
   title     String
   content   String    @db.Text
   answer    String?   @db.Text
-  answerdAt DateTime?
+  answeredAt DateTime?
 
   userId Int
   user   User @relation(fields: [userId], references: [id])

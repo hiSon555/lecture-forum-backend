@@ -6,9 +6,13 @@ import {
     InquiryWhereUniqueInput,
 } from "../generated/prisma/models/Inquiry.ts";
 
-const getInquiryList = async (userId: number, page: number, size: number) => {
+const getInquiryList = async (page: number, size: number, userId?: number) => {
+    // getInquiryList라는 서비스는 사용자 측 1:1 문의 목록을 출력할 때에도 사용해야 하고 (userId가 들어왔을 때)
+    //                                          ==> SELECT * FROM inquiries WHERE userId = ? AND deletedAt = null;
+    //                           관리자 측 1:1 문의 목록을 출력할 때에도 사용해야 함 (userId가 안 들어왔을 때)
+    //                                          ==> SELECT * FROM inquiries WHERE deletedAt = null;
     const where: InquiryWhereInput = {
-        userId,
+        ...(userId && { userId }),
         deletedAt: null,
     };
     const list = await prisma.inquiry.findMany({
@@ -31,11 +35,11 @@ const getInquiryList = async (userId: number, page: number, size: number) => {
     };
 };
 
-const getInquiry = async (userId: number, inquiryId: number) => {
+const getInquiry = async (inquiryId: number, userId?: number) => {
     return prisma.inquiry.findUnique({
         where: {
             id: inquiryId,
-            userId,
+            ...(userId && { userId }),
         },
     });
 };
