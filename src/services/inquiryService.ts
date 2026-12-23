@@ -49,6 +49,14 @@ const getInquiry = async (inquiryId: number, userId?: number) => {
             id: inquiryId,
             ...(userId && { userId }),
         },
+        include: {
+            user: {
+                select: {
+                    id: true,
+                    nickName: true,
+                },
+            },
+        },
     });
 };
 
