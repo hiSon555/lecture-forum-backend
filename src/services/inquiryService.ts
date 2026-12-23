@@ -22,6 +22,14 @@ const getInquiryList = async (page: number, size: number, userId?: number) => {
         },
         take: size,
         skip: (page - 1) * size,
+        include: {
+            user: {
+                select: {
+                    id: true,
+                    nickName: true,
+                },
+            },
+        },
     });
 
     const count = await prisma.inquiry.count({
@@ -54,8 +62,8 @@ const updateInquiry = async (input: InquiryUpdateInput, where: InquiryWhereUniqu
     return await prisma.inquiry.update({
         data: input,
         where,
-    })
-}
+    });
+};
 
 export default {
     getInquiryList,
