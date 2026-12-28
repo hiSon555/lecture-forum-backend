@@ -48,7 +48,7 @@ const getInquiry = async (req: Request<{ inquiryId: string }>, res: Response) =>
     }
 };
 
-const InquiryAnswer = async (req: Request<{ inquiryId: string }>, res: Response) => {
+const inquiryAnswer = async (req: Request<{ inquiryId: string }>, res: Response) => {
     try {
         const { answer }: InquiryAnswerInputType = req.body;
         const inquiryId = Number(req.params.inquiryId);
@@ -128,6 +128,6 @@ const deleteInquiryAnswer = async (req: Request, res: Response) => {
 export default {
     getInquiryList,
     getInquiry,
-    InquiryAnswer,
+    inquiryAnswer,
     deleteInquiryAnswer,
 };

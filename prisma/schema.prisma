@@ -148,17 +148,27 @@ model Reply {
 }
 
 model Inquiry {
-  id        Int       @id @default(autoincrement())
-  createdAt DateTime  @default(now())
-  updatedAt DateTime  @updatedAt
-  deletedAt DateTime?
-  title     String
-  content   String    @db.Text
-  answer    String?   @db.Text
+  id         Int       @id @default(autoincrement())
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+  deletedAt  DateTime?
+  title      String
+  content    String    @db.Text
+  answer     String?   @db.Text
   answeredAt DateTime?
 
   userId Int
   user   User @relation(fields: [userId], references: [id])
 
   @@index([userId])
+}
+
+model Notice {
+  id        Int       @id @default(autoincrement())
+  createdAt DateTime  @default(now())
+  updatedAt DateTime? @updatedAt
+  deletedAt DateTime?
+  title     String
+  content   String    @db.LongText
+  views     Int       @default(0)
 }
