@@ -89,7 +89,7 @@ const inquiryAnswer = async (req: Request<{ inquiryId: string }>, res: Response)
 
 const deleteInquiryAnswer = async (req: Request, res: Response) => {
     try {
-        const { answer }: InquiryAnswerInputType = req.body;
+
         const inquiryId = Number(req.params.inquiryId);
         if (isNaN(Number(inquiryId))) {
             return res.status(404).json({

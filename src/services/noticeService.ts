@@ -1,9 +1,8 @@
 import prisma from "../config/prisma.ts";
 import { NoticeCreateInput, NoticeUpdateInput } from "../generated/prisma/models/Notice.ts";
-import { date } from "zod/v3";
 
 const getNoticeList = async (page: number, size: number) => {
-    const list = prisma.notice.findMany({
+    const list = await prisma.notice.findMany({
         where: {
             deletedAt: null,
         },
@@ -58,7 +57,7 @@ const deleteNotice = async (id: number) => {
             id,
         },
         data: {
-            deleteAt: new Date(),
+            deletedAt: new Date(),
         },
     });
 };

@@ -8,4 +8,4 @@ router.get("/:id", noticeController.getNoticeById);
 
 
 
-export default Router;
+export default router;

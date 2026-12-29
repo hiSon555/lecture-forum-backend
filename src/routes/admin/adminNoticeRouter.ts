@@ -6,7 +6,7 @@ import { noticeSchema } from "../../schemas/notice/noticeSchema.ts";
 const router = Router();
 
 router.post("/", validate(noticeSchema),adminNoticeController.createNotice);
-router.patch("/:noticeId", adminNoticeController.updateNotice);
-router.delete("/:noticeId", adminNoticeController.deleteNotice);
+router.patch("/:id", adminNoticeController.updateNotice);
+router.delete("/:id", adminNoticeController.deleteNotice);
 
 export default router;
