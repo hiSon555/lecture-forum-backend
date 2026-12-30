@@ -22,26 +22,13 @@ import { UpdatePasswordInputType } from "../schemas/user/updatePassword.ts";
 // 컨트롤러 계층은 프로그램 내부에서 데이터를 조작하는 1차 일꾼
 
 const getMe = async (req: AuthRequest, res: Response) => {
-    try {
-        const user = req.user;
-        if (!user) {
-            return res.status(401).json({
-                message: "로그인이 필요한 서비스입니다.",
-            });
-        }
+    if (!req.user) return;
+    const { password, ...data } = req.user;
 
-        const userId = user.id;
-
-        const result = await userService.getUserById(userId);
-        res.status(200).json({
-            message: "사용자 정보 조회가 완료되었습니다.",
-            data: result,
-        });
-    } catch (err) {
-        res.status(500).json({
-            message: "사용자 정보 조회가 실패되었습니다.",
-        });
-    }
+    res.status(200).json({
+        message: "사용자 정보 조회가 완료되었습니다.",
+        data,
+    });
 };
 
 const createUser = async (req: Request, res: Response) => {
