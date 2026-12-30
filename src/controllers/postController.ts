@@ -33,7 +33,7 @@ const getPostList = async (req: AuthRequest, res: Response) => {
             }
             categoryId = parseCategoryId;
         }
-        const result = await postService.getPostList(categoryId, page, size);
+        const result = await postService.getPostList(page, size, categoryId);
 
         res.status(200).json({
             message: "게시글 목록을 성공적으로 불러왔습니다.",
