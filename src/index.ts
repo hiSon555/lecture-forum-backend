@@ -8,6 +8,7 @@ import postRouter from "./routes/postRouter.ts";
 import replyRouter from "./routes/replyRouter.ts";
 import inquiryRouter from "./routes/inquiryRouter.ts";
 import noticeRouter from "./routes/noticeRouter.ts";
+import mainRouter from "./routes/mainRouter.ts";
 
 // 환경설정 파일을 불러오는 도구가 필요함 => 그래서 설치한게 dotenv 패키지
 // 환경설정 파일을 불러오는 dotenv 패키지 호출
@@ -44,6 +45,9 @@ app.use("/notice", noticeRouter);
 
 // 관리자가 사용해야 하는 라우팅 등록
 app.use("/admin", adminRouter);
+
+
+app.use("/main", mainRouter);
 
 
 

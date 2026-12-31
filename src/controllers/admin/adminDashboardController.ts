@@ -3,7 +3,7 @@ import userService from "../../services/userService.ts";
 import postService from "../../services/postService.ts";
 import inquiryService from "../../services/inquiryService.ts";
 
-const getDashboard = async (req: Request, res: Response) => {
+const getDashboardAdmin = async (req: Request, res: Response) => {
     try {
         // userService에서 첫 페이지, 5개 사용자 불러오기
         // postService에서 첫 페이지, 5개 게시물 불러오기
@@ -31,5 +31,5 @@ const getDashboard = async (req: Request, res: Response) => {
 };
 
 export default {
-    getDashboard,
+    getDashboardAdmin,
 };

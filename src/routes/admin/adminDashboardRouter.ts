@@ -3,6 +3,6 @@ import adminDashboardController from "../../controllers/admin/adminDashboardCont
 
 const router = Router();
 
-router.get("/", adminDashboardController.getDashboard);
+router.get("/", adminDashboardController.getDashboardAdmin);
 
 export default router;
